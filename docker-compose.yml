@@ -1,0 +1,45 @@
+services:
+  web:
+    build: .
+    container_name: reservations-frontend
+    ports:
+      - "3100:3000"
+    env_file:
+      - .env.local
+    environment:
+      - NEXT_PUBLIC_API_BASE_URL=${NEXT_PUBLIC_API_BASE_URL:-/api}
+      - NEXT_PUBLIC_API_KEY=${NEXT_PUBLIC_API_KEY:-changeme}
+      - BACKEND_API_BASE_URL=${BACKEND_API_BASE_URL:-http://localhost:3001}
+      - BACKEND_API_KEY=${BACKEND_API_KEY:-changeme}
+      - DATABASE_URL=${DATABASE_URL:-postgresql://app:app@db:5432/appdb?schema=public}
+      - DIRECT_URL=${DIRECT_URL:-postgresql://app:app@db:5432/appdb}
+      - REDIS_URL=${REDIS_URL:-redis://redis:6379}
+      - JWT_SECRET=${JWT_SECRET:-devsecret}
+    restart: unless-stopped
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: postgres:15
+    container_name: reservations-postgres
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-appdb}
+      POSTGRES_USER: ${POSTGRES_USER:-app}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-app}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  redis:
+    image: redis:7
+    container_name: reservations-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    command: ["redis-server", "--save", "60", "1", "--loglevel", "warning"]
+
+volumes:
+  postgres_data:
