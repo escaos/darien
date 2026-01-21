@@ -26,7 +26,9 @@ type RequestOptions = {
 const buildUrl = (path: string, query?: Record<string, string | number | boolean | undefined>) => {
   // Ensure we always have an absolute base for URL construction.
   const origin =
-    typeof window !== "undefined" && window.location?.origin ? window.location.origin : "http://localhost";
+    typeof window !== "undefined" && window.location?.origin
+      ? window.location.origin
+      : "http://localhost";
   const base = API_BASE_URL.startsWith("/") ? `${origin}${API_BASE_URL}` : API_BASE_URL;
 
   const baseUrl = new URL(base);

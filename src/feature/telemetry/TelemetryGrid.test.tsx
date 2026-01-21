@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
 import { TelemetryGrid } from "@/telemetry/TelemetryGrid";
 import type { Telemetry } from "@/types";
+import { render, screen } from "@testing-library/react";
 
 describe("TelemetryGrid", () => {
   const telemetry: Telemetry[] = [

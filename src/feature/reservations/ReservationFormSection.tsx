@@ -1,10 +1,19 @@
-import { useMemo, useState } from "react";
-import { ErrorBanner } from "@/shared/common";
-import { Button, Input, Select, SelectContent, SelectItem, SelectTrigger, SelectValue, Textarea } from "@/shared/ui";
 import type { useReservations } from "@/reservations";
-import type { ReservationPayload, Space } from "@/types";
-import { emailRegex } from "@/shared/utils";
+import { ErrorBanner } from "@/shared/common";
 import type { TFunction } from "@/shared/types";
+import {
+  Button,
+  Input,
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+  Textarea,
+} from "@/shared/ui";
+import { emailRegex } from "@/shared/utils";
+import type { ReservationPayload, Space } from "@/types";
+import { useMemo, useState } from "react";
 
 type Props = {
   t: TFunction;

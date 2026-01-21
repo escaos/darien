@@ -1,7 +1,7 @@
 "use client";
 
-import { useI18n } from "@/shared/context";
 import type { Language } from "@/lib";
+import { useI18n } from "@/shared/context";
 
 const options: { value: Language; label: string }[] = [
   { value: "es", label: "Español" },

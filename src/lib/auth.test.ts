@@ -13,8 +13,6 @@ jest.mock("next/server", () => ({
 jest.mock("jose", () => ({
   __esModule: true,
   SignJWT: class {
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    constructor(_: unknown) {}
     setSubject() {
       return this;
     }
@@ -39,15 +37,13 @@ let signToken: typeof import("./auth").signToken;
 let verifyPassword: typeof import("./auth").verifyPassword;
 let verifyToken: typeof import("./auth").verifyToken;
 let jwtVerify: jest.Mock;
+const bcryptMock = bcrypt as unknown as { hash: jest.Mock; compare: jest.Mock };
 
 describe("auth utils", () => {
   beforeEach(() => {
     process.env.JWT_SECRET = "secret";
-    (bcrypt as any).hash.mockResolvedValue("hashed");
-    (bcrypt as any).compare.mockResolvedValue(true);
-  });
-
-  beforeEach(() => {
+    bcryptMock.hash.mockResolvedValue("hashed");
+    bcryptMock.compare.mockResolvedValue(true);
     // Ensure mocks are applied before importing the module under test.
     // eslint-disable-next-line @typescript-eslint/no-var-requires
     const auth = require("./auth") as typeof import("./auth");

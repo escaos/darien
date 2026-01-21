@@ -1,5 +1,5 @@
-import { formatDate } from "@/shared/utils/utils";
 import { cn } from "@/lib/utils";
+import { formatDate } from "@/shared/utils/utils";
 
 describe("helpers", () => {
   it("merges class names", () => {

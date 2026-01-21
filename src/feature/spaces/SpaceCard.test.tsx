@@ -1,6 +1,6 @@
-import { render, screen } from "@testing-library/react";
 import { SpaceCard } from "@/spaces/SpaceCard";
 import type { Space } from "@/types";
+import { render, screen } from "@testing-library/react";
 
 describe("SpaceCard", () => {
   const space: Space = {

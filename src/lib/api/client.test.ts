@@ -2,21 +2,24 @@ describe("api client", () => {
   const originalFetch = global.fetch;
   const originalWindow = global.window;
   const originalDocument = global.document;
+  const globalMock = global as unknown as {
+    fetch: jest.Mock;
+    window?: (Window & { location?: Location }) | undefined;
+    document?: Document | undefined;
+    localStorage?: Storage | undefined;
+  };
   let request: typeof import("./client").request;
   let handleApiError: typeof import("./client").handleApiError;
   let ApiError: typeof import("@/types").ApiError;
 
-  beforeEach(() => {
-    (global as any).fetch = jest.fn();
+  beforeEach(async () => {
+    globalMock.fetch = jest.fn();
     process.env.NEXT_PUBLIC_API_BASE_URL = "http://api.test";
     process.env.NEXT_PUBLIC_API_KEY = "k";
-    if ((global as any).document) {
+    if (globalMock.document) {
       Object.defineProperty(global.document, "cookie", { value: "", writable: true });
     }
     jest.resetModules();
-  });
-
-  beforeEach(async () => {
     const mod = await import("./client");
     request = mod.request;
     handleApiError = mod.handleApiError;
@@ -24,7 +27,7 @@ describe("api client", () => {
   });
 
   afterEach(() => {
-    global.fetch = originalFetch as any;
+    global.fetch = originalFetch as typeof global.fetch;
     global.window = originalWindow;
     global.document = originalDocument;
   });
@@ -89,14 +92,16 @@ describe("api client", () => {
 
   it("omits authorization header when no token is present", async () => {
     Object.defineProperty(global.document, "cookie", { value: "", writable: true });
-    (global as any).localStorage = { getItem: () => null };
+    globalMock.localStorage = { getItem: () => null } as Storage;
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
       status: 200,
       json: async () => ({ ok: true }),
     });
     await request("/noauth");
-    expect((global.fetch as jest.Mock).mock.calls.at(-1)?.[1]?.headers).not.toHaveProperty("Authorization");
+    expect((global.fetch as jest.Mock).mock.calls.at(-1)?.[1]?.headers).not.toHaveProperty(
+      "Authorization",
+    );
   });
 
   it("uses localStorage token when cookie is missing", async () => {
@@ -104,18 +109,25 @@ describe("api client", () => {
     const originalLocalStorage = global.localStorage;
     // Use jsdom's storage and populate the auth token
     global.window.localStorage.setItem("auth_token", "lstok");
-    (global as any).window.location = { origin: "http://localhost" } as any;
+    globalMock.window = {
+      ...(global.window ?? ({} as Window)),
+      location: { origin: "http://localhost" } as Location,
+    };
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
       status: 200,
       json: async () => ({ ok: true }),
     });
     await request("/ls");
-    expect((global.fetch as jest.Mock).mock.calls.at(-1)?.[1]?.headers?.Authorization).toBe("Bearer lstok");
+    expect((global.fetch as jest.Mock).mock.calls.at(-1)?.[1]?.headers?.Authorization).toBe(
+      "Bearer lstok",
+    );
     // cleanup
     global.window.localStorage.clear();
-    (global as any).localStorage = originalLocalStorage;
-    (global as any).window.localStorage = originalLocalStorage;
+    globalMock.localStorage = originalLocalStorage;
+    if (globalMock.window) {
+      globalMock.window.localStorage = originalLocalStorage;
+    }
   });
 
   it("returns null on 204 and on invalid json", async () => {
@@ -152,7 +164,7 @@ describe("api client", () => {
 
   it("uses env token when no window", async () => {
     // @ts-expect-error - remove window to exercise server branch
-    delete (global as any).window;
+    globalMock.window = undefined;
     process.env.NEXT_PUBLIC_AUTH_TOKEN = "envtok";
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
@@ -169,19 +181,21 @@ describe("api client", () => {
   });
 
   it("omits api key when not configured", async () => {
-    delete process.env.NEXT_PUBLIC_API_KEY;
+    process.env.NEXT_PUBLIC_API_KEY = undefined;
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
       status: 200,
       json: async () => ({ ok: true }),
     });
     await request("/nokey");
-    expect((global.fetch as jest.Mock).mock.calls.at(-1)?.[1]?.headers).not.toHaveProperty("x-api-key");
+    expect((global.fetch as jest.Mock).mock.calls.at(-1)?.[1]?.headers).not.toHaveProperty(
+      "x-api-key",
+    );
   });
 
   it("supports relative API_BASE_URL (/api) by using window.location.origin", async () => {
     jest.resetModules();
-    delete process.env.NEXT_PUBLIC_API_BASE_URL;
+    process.env.NEXT_PUBLIC_API_BASE_URL = undefined;
     process.env.NEXT_PUBLIC_API_KEY = "k";
     Object.defineProperty(global.document, "cookie", { value: "", writable: true });
     (global.fetch as jest.Mock).mockResolvedValue({
@@ -193,10 +207,7 @@ describe("api client", () => {
     const mod = await import("./client");
     await mod.request("/rel");
 
-    expect(global.fetch).toHaveBeenCalledWith(
-      "http://localhost/api/rel",
-      expect.any(Object),
-    );
+    expect(global.fetch).toHaveBeenCalledWith("http://localhost/api/rel", expect.any(Object));
   });
 
   it("keeps default status message when error json has no message/messageId", async () => {
@@ -215,15 +226,17 @@ describe("api client", () => {
 
   it("does not set Authorization in server branch when NEXT_PUBLIC_AUTH_TOKEN is missing", async () => {
     // @ts-expect-error - remove window to exercise server branch
-    delete (global as any).window;
-    delete process.env.NEXT_PUBLIC_AUTH_TOKEN;
+    globalMock.window = undefined;
+    process.env.NEXT_PUBLIC_AUTH_TOKEN = undefined;
     (global.fetch as jest.Mock).mockResolvedValue({
       ok: true,
       status: 200,
       json: async () => ({ ok: true }),
     });
     await request("/server-noauth");
-    expect((global.fetch as jest.Mock).mock.calls.at(-1)?.[1]?.headers).not.toHaveProperty("Authorization");
+    expect((global.fetch as jest.Mock).mock.calls.at(-1)?.[1]?.headers).not.toHaveProperty(
+      "Authorization",
+    );
   });
 
   it("does not include query params with null values", async () => {
@@ -232,7 +245,9 @@ describe("api client", () => {
       status: 200,
       json: async () => ({ ok: true }),
     });
-    await request("/q", { query: { a: 1, b: null as any, c: false } });
-    expect((global.fetch as jest.Mock).mock.calls.at(-1)?.[0]).toBe("http://api.test/q?a=1&c=false");
+    await request("/q", { query: { a: 1, b: null as unknown as string, c: false } });
+    expect((global.fetch as jest.Mock).mock.calls.at(-1)?.[0]).toBe(
+      "http://api.test/q?a=1&c=false",
+    );
   });
 });

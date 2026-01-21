@@ -7,4 +7,4 @@ export interface Space {
   amenities?: string[];
   available?: boolean;
   status?: string;
-};
+}

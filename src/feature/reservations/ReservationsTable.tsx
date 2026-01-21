@@ -1,8 +1,8 @@
 import { StatusPill } from "@/shared/common";
-import { Button } from "@/shared/ui";
-import type { Reservation } from "@/types";
-import { formatDate } from "@/shared/utils";
 import type { TFunction } from "@/shared/types";
+import { Button } from "@/shared/ui";
+import { formatDate } from "@/shared/utils";
+import type { Reservation } from "@/types";
 
 type Props = {
   reservations: Reservation[];
@@ -30,7 +30,9 @@ export const ReservationsTable = ({ reservations, onDelete, t }: Props) => (
               <td>
                 <div className="stack">
                   <span>{reservation.userName}</span>
-                  {reservation.userEmail ? <small className="muted">{reservation.userEmail}</small> : null}
+                  {reservation.userEmail ? (
+                    <small className="muted">{reservation.userEmail}</small>
+                  ) : null}
                 </div>
               </td>
               <td>{reservation.spaceName ?? reservation.spaceId}</td>

@@ -24,4 +24,4 @@ export interface ReservationPage {
   total: number;
   page: number;
   pageSize: number;
-};
+}

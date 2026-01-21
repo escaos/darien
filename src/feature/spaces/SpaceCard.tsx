@@ -1,7 +1,7 @@
 import { StatusPill } from "@/shared/common";
+import type { TFunction } from "@/shared/types";
 import { Button } from "@/shared/ui";
 import type { Space } from "@/types";
-import type { TFunction } from "@/shared/types";
 
 type Props = {
   space: Space;
@@ -13,7 +13,9 @@ export const SpaceCard = ({ space, onSelect, t }: Props) => (
   <div className="card space-card">
     <div className="flex" style={{ justifyContent: "space-between" }}>
       <h3>{space.name}</h3>
-      <StatusPill value={space.status ?? (space.available ? t("labels.available") : t("labels.occupied"))} />
+      <StatusPill
+        value={space.status ?? (space.available ? t("labels.available") : t("labels.occupied"))}
+      />
     </div>
     {space.description ? <p className="muted">{space.description}</p> : null}
     <div className="chip-group">

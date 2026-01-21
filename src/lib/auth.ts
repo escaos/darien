@@ -1,7 +1,7 @@
+import { randomUUID } from "node:crypto";
 import { prisma } from "@/lib/prisma";
 import { getRedis } from "@/lib/redis";
 import bcrypt from "bcryptjs";
-import { randomUUID } from "crypto";
 import { SignJWT, jwtVerify } from "jose";
 import { NextResponse } from "next/server";
 
@@ -33,8 +33,12 @@ const ensureSecret = () => {
 const getSecretKey = () => new TextEncoder().encode(ensureSecret());
 
 export const signToken = async (userId: string) => {
-  const jti = typeof globalThis.crypto?.randomUUID === "function" ? globalThis.crypto.randomUUID() : randomUUID();
+  const jti =
+    typeof globalThis.crypto?.randomUUID === "function"
+      ? globalThis.crypto.randomUUID()
+      : randomUUID();
   const token = await new SignJWT({})
+    .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setJti(jti)
     .setIssuedAt()
@@ -87,12 +91,26 @@ export const issueSession = async (userId: string) => {
   return { token };
 };
 
+const getCookieToken = (request: Request) => {
+  const cookieHeader = request.headers.get("cookie");
+  if (!cookieHeader) return undefined;
+  const tokenPair = cookieHeader
+    .split(";")
+    .map((part) => part.trim())
+    .find((part) => part.startsWith("auth_token="));
+  if (!tokenPair) return undefined;
+  return tokenPair.split("=")[1];
+};
+
 export const requireAuth = async (request: Request) => {
   const header = request.headers.get("authorization");
-  if (!header || !header.toLowerCase().startsWith("bearer ")) {
+  const bearer = header?.toLowerCase().startsWith("bearer ")
+    ? header.slice("bearer ".length)
+    : undefined;
+  const token = bearer ?? getCookieToken(request);
+  if (!token) {
     return { response: authError(), userId: null };
   }
-  const token = header.slice("bearer ".length);
   try {
     const payload = await verifyToken(token);
     const exists = await sessionExists(payload.jti);

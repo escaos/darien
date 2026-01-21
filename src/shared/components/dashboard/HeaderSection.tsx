@@ -1,6 +1,6 @@
 import { LanguageSwitch } from "@/shared/layout";
-import { Button } from "@/shared/ui";
 import type { TFunction } from "@/shared/types";
+import { Button } from "@/shared/ui";
 
 type Props = {
   t: TFunction;

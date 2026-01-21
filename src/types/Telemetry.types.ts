@@ -7,4 +7,4 @@ export interface Telemetry {
   battery?: number;
   status?: string;
   updatedAt?: string;
-};
+}

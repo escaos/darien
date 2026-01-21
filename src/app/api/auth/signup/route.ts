@@ -4,7 +4,6 @@ import { NextResponse } from "next/server";
 type SignupBody = {
   email?: string;
   password?: string;
-  name?: string;
 };
 
 export async function POST(request: Request) {
@@ -14,13 +13,10 @@ export async function POST(request: Request) {
       // continue
     } else {
       const missingField = body.email ? "api.error.missing_password" : "api.error.missing_email";
-      return NextResponse.json(
-        { message: missingField, messageId: missingField },
-        { status: 400 },
-      );
+      return NextResponse.json({ message: missingField, messageId: missingField }, { status: 400 });
     }
 
-    const user = await createUser(body.email.toLowerCase(), body.password, body.name);
+    const user = await createUser(body.email.toLowerCase(), body.password);
     // Optionally log in right after signup
     const token = (await issueSession(user.id)).token;
 
@@ -31,7 +27,6 @@ export async function POST(request: Request) {
         user: {
           id: user.id,
           email: user.email,
-          name: user.name,
         },
       },
       { status: 201 },

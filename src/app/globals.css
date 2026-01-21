@@ -3,23 +3,22 @@
 @tailwind utilities;
 
 :root {
-  --bg: #0b132b;
-  --bg-soft: #0f1a3d;
-  --card: #111a3f;
-  --border: #1f2a52;
-  --text: #e5eaf5;
-  --muted: #9fb3c8;
-  --accent: #5cf4ff;
-  --accent-strong: #49b6ff;
-  --success: #3adb8a;
-  --warning: #f8c15c;
-  --danger: #ff7b7b;
+  --bg: #7db2c8;
+  --bg-soft: #7db2c8;
+  --card: #7db2c8;
+  --border: #427f7d;
+  --text: #000000;
+  --muted: #427f7d;
+  --accent: #07447c;
+  --accent-strong: #427f7d;
+  --success: #427f7d;
+  --warning: #7db2c8;
+  --danger: #07447c;
 }
 
 body {
   @apply min-h-screen max-w-[100vw] overflow-x-hidden text-text font-sans antialiased;
-  background: radial-gradient(circle at 20% 20%, #11204c, #0b132b 50%),
-    radial-gradient(circle at 80% 0%, #0f2f52, transparent 30%), var(--bg);
+  background: var(--bg);
 }
 
 a {
@@ -50,7 +49,7 @@ a {
 
   .card {
     @apply bg-card border border-border rounded-card p-5 shadow-card;
-    background: linear-gradient(160deg, rgba(255, 255, 255, 0.02), transparent), var(--card);
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.25), transparent), var(--card);
   }
 
   .section {
@@ -76,8 +75,10 @@ a {
     @apply text-sm text-muted;
   }
 
-  .grid {
-    @apply grid gap-4 grid-cols-[repeat(auto-fit,minmax(260px,1fr))];
+  .cards-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   }
 
   .pill {
@@ -97,7 +98,7 @@ a {
   }
 
   .btn {
-    @apply inline-flex items-center justify-center rounded-[10px] border border-transparent px-3.5 py-2.5 font-semibold text-surface shadow-btn transition duration-100 ease-in-out;
+    @apply inline-flex items-center justify-center min-h-10 rounded-[10px] border border-transparent px-3.5 py-2.5 font-semibold text-text shadow-btn transition duration-100 ease-in-out;
     background: linear-gradient(120deg, var(--accent), var(--accent-strong));
   }
   .btn:hover {
@@ -135,13 +136,18 @@ a {
   }
 
   .input-group label {
-    @apply text-sm font-semibold text-[#d9e4ff];
+    @apply text-sm font-semibold text-text;
   }
 
   .input,
   .select,
   .textarea {
-    @apply bg-surface border border-border rounded-xl px-3 py-2.5 text-sm text-text;
+    @apply bg-surface border border-border rounded-lg px-3 py-2.5 text-sm text-text;
+  }
+
+  .input,
+  .select {
+    @apply min-h-10;
   }
 
   .textarea {
@@ -149,7 +155,9 @@ a {
   }
 
   .form-grid {
-    @apply grid gap-3 grid-cols-[repeat(auto-fit,minmax(240px,1fr))];
+    display: grid;
+    gap: 0.75rem;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
   }
 
   .table {
@@ -220,7 +228,7 @@ a {
   }
 
   .toggle input {
-    @apply h-4.5 w-4.5;
+    @apply h-4 w-4;
   }
 
   .chip-group {

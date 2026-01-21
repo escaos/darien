@@ -1,4 +1,4 @@
-import { handleApiError, fetchTelemetry } from "@/lib/api";
+import { fetchTelemetry, handleApiError } from "@/lib/api";
 import type { Telemetry } from "@/types";
 import { useState } from "react";
 import useSWR from "swr";

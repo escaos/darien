@@ -1,9 +1,9 @@
 import { EmptyState, ErrorBanner } from "@/shared/common";
+import type { TFunction } from "@/shared/types";
 import { Button } from "@/shared/ui";
 import type { useSpaces } from "@/spaces";
 import { SpaceCard } from "./SpaceCard";
 import { SpaceDetails } from "./SpaceDetails";
-import type { TFunction } from "@/shared/types";
 
 type Props = ReturnType<typeof useSpaces> & { t: TFunction };
 
@@ -36,7 +36,7 @@ export const SpacesSection = ({
       if (isLoading) return <p className="muted">Cargando espacios...</p>;
       if (spaces.length === 0) return <EmptyState title={t("spaces.empty")} />;
       return (
-        <div className="grid">
+        <div className="cards-grid">
           {spaces.map((space) => (
             <SpaceCard key={space.id} space={space} onSelect={() => selectSpace(space.id)} t={t} />
           ))}

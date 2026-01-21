@@ -1,9 +1,9 @@
-import { EmptyState, ErrorBanner } from "@/shared/common";
-import { Button } from "@/shared/ui";
 import type { useReservations } from "@/reservations";
+import { EmptyState, ErrorBanner } from "@/shared/common";
+import type { TFunction } from "@/shared/types";
+import { Button } from "@/shared/ui";
 import type { Reservation } from "@/types";
 import { ReservationsTable } from "./ReservationsTable";
-import type { TFunction } from "@/shared/types";
 
 type Props = {
   t: TFunction;
@@ -11,7 +11,8 @@ type Props = {
 };
 
 export const ReservationsSection = ({ t, reservationsApi }: Props) => {
-  const { reservations, page, totalPages, setPage, isLoading, error, refresh, remove } = reservationsApi;
+  const { reservations, page, totalPages, setPage, isLoading, error, refresh, remove } =
+    reservationsApi;
 
   const handleDelete = async (reservation: Reservation) => {
     const confirmed = globalThis.confirm(t("reservations.confirmDelete"));

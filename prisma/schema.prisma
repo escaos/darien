@@ -41,6 +41,7 @@ model Space {
 
   place        Place         @relation(fields: [placeId], references: [id], onDelete: Cascade)
   reservations Reservation[]
+  telemetries  Telemetry[]   @relation("SpaceTelemetry")
 }
 
 model Reservation {
@@ -58,4 +59,22 @@ model Reservation {
 
   @@index([spaceId, startTime, endTime])
   @@index([emailClient, startTime])
+}
+
+model Telemetry {
+  id          String   @id @default(cuid())
+  deviceId    String   @map("device_id")
+  spaceId     String?  @map("space_id")
+  occupancy   Int?
+  temperature Float?
+  humidity    Float?
+  battery     Float?
+  status      String?
+  updatedAt   DateTime @updatedAt @map("updated_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  space Space? @relation("SpaceTelemetry", fields: [spaceId], references: [id], onDelete: SetNull)
+
+  @@index([deviceId])
+  @@index([spaceId])
 }

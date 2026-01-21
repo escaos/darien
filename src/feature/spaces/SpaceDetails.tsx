@@ -1,6 +1,6 @@
 import { StatusPill } from "@/shared/common";
-import type { Space } from "@/types";
 import type { TFunction } from "@/shared/types";
+import type { Space } from "@/types";
 
 type Props = {
   space: Space;

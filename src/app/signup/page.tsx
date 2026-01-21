@@ -1,40 +1,35 @@
 "use client";
 
-import { Suspense, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { signupAction } from "@/feature/auth/auth.actions";
+import { useI18n } from "@/shared/context/i18n";
 import { Button } from "@/shared/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
-import { useI18n } from "@/shared/context/i18n";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState, useTransition } from "react";
 
 const SignupInner = () => {
   const { t } = useI18n();
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [form, setForm] = useState({ name: "", email: "", password: "" });
+  const [form, setForm] = useState({ email: "", password: "" });
   const [message, setMessage] = useState<string | undefined>(undefined);
+  const [isPending, startTransition] = useTransition();
 
   const redirectTo = searchParams.get("redirect") ?? "/dashboard";
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
     setMessage(undefined);
-    try {
-      const resp = await fetch("/api/auth/signup", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(form),
-      });
-      const data = (await resp.json()) as { message?: string; messageId?: string };
-      if (!resp.ok) {
-        setMessage(data.message ?? t("api.error.generic"));
+    startTransition(async () => {
+      const result = await signupAction(form);
+      if (!result.ok) {
+        setMessage(t(result.messageId ?? result.message));
         return;
       }
       router.push(redirectTo);
-    } catch {
-      setMessage(t("api.error.generic"));
-    }
+    });
   };
 
   return (
@@ -46,14 +41,6 @@ const SignupInner = () => {
         </CardHeader>
         <CardContent>
           <form className="space-y-4" onSubmit={handleSubmit}>
-            <div className="space-y-2">
-              <Label htmlFor="signup-name">Nombre</Label>
-              <Input
-                id="signup-name"
-                value={form.name}
-                onChange={(e) => setForm((prev) => ({ ...prev, name: e.target.value }))}
-              />
-            </div>
             <div className="space-y-2">
               <Label htmlFor="signup-email">Email</Label>
               <Input
@@ -74,10 +61,16 @@ const SignupInner = () => {
                 required
               />
             </div>
-            <Button className="w-full" type="submit">
+            <Button className="w-full" type="submit" disabled={isPending}>
               Signup
             </Button>
-            <Button variant="ghost" className="w-full" type="button" onClick={() => router.push("/login")}>
+            <Button
+              variant="ghost"
+              className="w-full"
+              type="button"
+              onClick={() => router.push("/login")}
+              disabled={isPending}
+            >
               Ir a Login
             </Button>
             {message ? <div className="alert">{message}</div> : null}

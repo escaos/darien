@@ -1,12 +1,20 @@
 import { EmptyState, ErrorBanner } from "@/shared/common";
+import type { TFunction } from "@/shared/types";
 import { Button } from "@/shared/ui";
 import type { useTelemetry } from "@/telemetry";
 import { TelemetryGrid } from "./TelemetryGrid";
-import type { TFunction } from "@/shared/types";
 
 type Props = ReturnType<typeof useTelemetry> & { t: TFunction };
 
-export const TelemetrySection = ({ t, telemetry, isLoading, error, refresh, live, toggleLive }: Props) => (
+export const TelemetrySection = ({
+  t,
+  telemetry,
+  isLoading,
+  error,
+  refresh,
+  live,
+  toggleLive,
+}: Props) => (
   <section className="section card">
     <div className="section-header">
       <div className="stack">

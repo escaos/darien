@@ -1,7 +1,7 @@
 import { StatusPill } from "@/shared/common";
-import type { Telemetry } from "@/types";
-import { formatDate } from "@/shared/utils";
 import type { TFunction } from "@/shared/types";
+import { formatDate } from "@/shared/utils";
+import type { Telemetry } from "@/types";
 
 type Props = {
   telemetry: Telemetry[];
@@ -9,7 +9,7 @@ type Props = {
 };
 
 export const TelemetryGrid = ({ telemetry, t }: Props) => (
-  <div className="grid">
+  <div className="cards-grid">
     {telemetry.map((item) => (
       <div key={`${item.deviceId}-${item.spaceId}`} className="card space-card">
         <div className="flex" style={{ justifyContent: "space-between" }}>

@@ -13,10 +13,7 @@ export async function POST(request: Request) {
       // continue
     } else {
       const missingField = body.email ? "api.error.missing_password" : "api.error.missing_email";
-      return NextResponse.json(
-        { message: missingField, messageId: missingField },
-        { status: 400 },
-      );
+      return NextResponse.json({ message: missingField, messageId: missingField }, { status: 400 });
     }
 
     const user = await authenticateUser(body.email.toLowerCase(), body.password);
